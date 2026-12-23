@@ -24,6 +24,7 @@ The seed is printed at the start of every game, so you can replay a game you lik
 | `use <item>` | Eat or drink a healing item, use the weakness item in combat |
 | `talk` | Speak to whoever is here (village, wizard) |
 | `status` | Health, gold, weapon, position |
+| `wait` | Let a turn pass (in jail, for example) |
 | `attack`, `flee` | In combat |
 | `help`, `quit` | Help, leave |
 

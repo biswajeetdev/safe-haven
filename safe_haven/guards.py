@@ -13,18 +13,19 @@ QUESTIONS = {
     4: "Does the left door lead to Safe Haven?",
 }
 
-# (riddle, accepted answers)
+# (riddle, accepted answers). Answers are compared after clean(), which drops
+# punctuation, a leading "it is"/"a"/"the" and plural endings.
 RIDDLES = [
     ("I have cities but no houses, mountains but no trees, and water but no fish. What am I?",
-     ("map", "a map")),
+     ("map", "chart", "atlas", "globe")),
     ("What walks on four legs at dawn, two at noon, and three at dusk?",
-     ("man", "human", "a man", "a human", "person")),
+     ("man", "human", "person", "people", "mankind", "humanity", "human being")),
     ("I speak without a mouth and answer without ears. I am born in the rock and carried by the wind. What am I?",
-     ("echo", "an echo")),
+     ("echo",)),
     ("The more of me you take, the more you leave behind. What am I?",
-     ("footsteps", "steps", "footstep", "step")),
+     ("footstep", "step", "footprint", "track")),
     ("I am not alive, yet I grow. I have no lungs, yet I need air. Water kills me. What am I?",
-     ("fire", "flame", "a fire")),
+     ("fire", "flame", "blaze")),
 ]
 
 
@@ -32,9 +33,24 @@ def other(door: str) -> str:
     return "right" if door == "left" else "left"
 
 
+LEAD_INS = r"^(i think|maybe|perhaps|it is|its|it must be|you are|youre|that is|thats|is it)\s+"
+
+
+def singular(word: str) -> str:
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 4 and word.endswith("oes"):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
 def clean(answer: str) -> str:
     text = re.sub(r"[^a-z\- ]", "", answer.lower()).strip()
-    return re.sub(r"^(a|an|the)\s+", "", text)
+    text = re.sub(LEAD_INS, "", text)
+    text = re.sub(r"^(a|an|the)\s+", "", text)
+    return " ".join(singular(w) for w in text.split())
 
 
 class GuardPuzzle:

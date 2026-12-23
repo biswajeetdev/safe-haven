@@ -15,19 +15,22 @@ def elder(game) -> str:
 
 def lykos(game) -> str:
     p = game.player
+    if game.lykos_state == "done":
+        return story.LYKOS_DONE
+    intro = ""
     if game.lykos_state == "new":
         game.lykos_state = "asked"
-        return story.LYKOS_ASK
-    if game.lykos_state == "asked":
-        bell = next((i for i in p.inventory if i.kind == "bell"), None)
-        if bell is None:
-            return story.LYKOS_WAITING
-        p.inventory.remove(bell)
-        p.inventory.append(JEWEL)
-        p.gold += 25
-        game.lykos_state = "done"
-        return story.LYKOS_REWARD
-    return story.LYKOS_DONE
+        intro = story.LYKOS_ASK
+    bell = next((i for i in p.inventory if i.kind == "bell"), None)
+    if bell is None:
+        return intro or story.LYKOS_WAITING
+    p.inventory.remove(bell)
+    p.inventory.append(JEWEL)
+    p.gold += 25
+    game.lykos_state = "done"
+    if intro:
+        return intro + '\n\nYou hold out the silver bell you found. Lykos stares at it.\n' + story.LYKOS_REWARD
+    return story.LYKOS_REWARD
 
 
 def village(game) -> str:
@@ -37,11 +40,12 @@ def village(game) -> str:
 def wizard(game) -> str:
     m = game.monster
     p = game.player
+    intro = ""
     if not game.wizard_met:
         game.wizard_met = True
         p.inventory.append(WIZARD_SALVE)
         items = ", ".join(m.quest_items)
-        return (
+        intro = (
             f'The wizard Kallias studies you over his spectacles. "So. It is {m.name} that has woken."\n'
             f"{m.desc}\n\n"
             f'"{m.weakness_text}"\n\n'
@@ -60,6 +64,9 @@ def wizard(game) -> str:
             p.inventory.remove(next(i for i in p.inventory if i.name == n))
         p.inventory.append(weakness_item(m))
         game.forged = True
-        return (f"Kallias turns your three finds over in his hands, mutters, and the "
-                f"blue light flares. He gives you the {m.weakness_item}.\n(+ {m.weakness_item})")
+        forged = (f"Kallias turns your three finds over in his hands, mutters, and the "
+                  f"blue light flares. He gives you the {m.weakness_item}.\n(+ {m.weakness_item})")
+        return intro + "\n\n" + forged if intro else forged
+    if intro:
+        return intro
     return ('Kallias taps the table. "Still missing: ' + ", ".join(missing) + '."')

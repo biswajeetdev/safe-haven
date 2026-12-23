@@ -76,6 +76,8 @@ class Game(GateMixin):
                 return "Go where? north, south, east or west."
             verb, args = ALIASES.get(args[0], args[0]), []
         if self.jail_turns and verb not in JAIL_FREE:
+            if verb not in DIRS and not self._known(verb):
+                return f"I don't know how to '{words[0]}'. Type 'help' for commands."
             return self._jail_tick()
         if verb in DIRS:
             return self._move(verb)
@@ -84,6 +86,9 @@ class Game(GateMixin):
             return f"I don't know how to '{words[0]}'. Type 'help' for commands."
         self.turns += 1
         return handler(args)
+
+    def _known(self, verb: str) -> bool:
+        return not verb.startswith("_") and hasattr(self, f"cmd_{verb}")
 
     def _jail_tick(self) -> str:
         self.jail_turns -= 1
@@ -95,6 +100,9 @@ class Game(GateMixin):
     # --- simple commands --------------------------------------------------
     def cmd_help(self, args) -> str:
         return story.HELP
+
+    def cmd_wait(self, args) -> str:
+        return "You wait. Nothing happens."
 
     def cmd_quit(self, args) -> str:
         self.over = True
@@ -214,6 +222,8 @@ class Game(GateMixin):
         item, err = self._pick(" ".join(args), ("weapon",))
         if err:
             return err
+        if item is self.player.weapon:
+            return f"You are already holding the {item.name}."
         self.player.weapon = item
         text = f"You wield the {item.name} (damage {item.dmg[0]}-{item.dmg[1]})."
         return text + (self._monster_replies() if self.combat else "")
@@ -228,6 +238,8 @@ class Game(GateMixin):
         if item.kind == "weapon":
             return self.cmd_equip(args)
         if item.kind == "heal":
+            if p.hp >= p.max_hp:
+                return f"You are already at full health. Keep the {item.name} for later."
             p.inventory.remove(item)
             gained = p.heal(item.value)
             text = f"You use the {item.name} and recover {gained} HP. (HP {p.hp}/{p.max_hp})"

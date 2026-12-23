@@ -42,5 +42,15 @@ def scatter(world, rng, monster: Monster) -> None:
     loose = list(WEAPONS) + quest_items(monster) + list(HEALS) + [SIDE_QUEST_ITEM]
     loose += [gold_purse(rng.randint(10, 25)) for _ in range(5)]
     spots = rng.sample(world.free_tiles(), len(loose))
+    # Lykos says he lost the bell "up on the hills", so move it to the empty
+    # hills tile nearest its random spot. No extra rng draws: every other item
+    # and the guards stay where the seed put them.
+    bell_i = loose.index(SIDE_QUEST_ITEM)
+    bx, by = spots[bell_i]
+    taken = set(spots)
+    hills = [(x, y) for (x, y) in world.free_tiles()
+             if world.tile(x, y).terrain == "hills" and (x, y) not in taken]
+    if world.tile(bx, by).terrain != "hills" and hills:
+        spots[bell_i] = min(hills, key=lambda s: (abs(s[0] - bx) + abs(s[1] - by), s))
     for item, (x, y) in zip(loose, spots):
         world.tile(x, y).items.append(item)

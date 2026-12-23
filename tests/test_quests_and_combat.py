@@ -96,3 +96,52 @@ def test_quit():
     g = Game(1)
     g.handle("quit")
     assert g.over
+
+
+def test_heal_at_full_hp_keeps_the_item():
+    from safe_haven.items import HEALS
+    g = Game(5)
+    g.player.inventory.append(HEALS[0])
+    out = g.handle("use honey cake")
+    assert "full health" in out and HEALS[0] in g.player.inventory
+
+
+def test_reequipping_same_weapon_in_combat_gives_no_free_hit():
+    from safe_haven.combat import Combat
+    from safe_haven.items import WEAPONS
+    g = Game(5)
+    g.player.inventory.append(WEAPONS[0])
+    g.handle("equip dagger")
+    g.combat = Combat(g.player, g.monster, g.rng)
+    hp = g.player.hp
+    out = g.handle("equip dagger")
+    assert "already holding" in out and g.player.hp == hp
+
+
+def test_lykos_rewards_on_first_talk_if_you_already_have_the_bell():
+    from safe_haven.items import SIDE_QUEST_ITEM
+    g = Game(5)
+    g.player.x, g.player.y = VILLAGE
+    g.player.inventory.append(SIDE_QUEST_ITEM)
+    out = g.handle("talk")
+    assert any(i.name == JEWEL.name for i in g.player.inventory)
+    assert g.lykos_state == "done" and "jewel" in out
+
+
+def test_wizard_forges_on_first_talk_if_you_already_have_all_three():
+    from safe_haven.items import quest_items
+    g = Game(5)
+    g.player.x, g.player.y = WIZARD
+    g.player.inventory.extend(quest_items(g.monster))
+    out = g.handle("talk")
+    assert g.forged and g.monster.weakness_item in [i.name for i in g.player.inventory]
+    assert "Bring me three things" in out  # the briefing still plays
+
+
+def test_typo_in_jail_does_not_use_a_turn():
+    g = Game(5)
+    g.jail_turns = 3
+    out = g.handle("fluffle")
+    assert "don't know" in out and g.jail_turns == 3
+    g.handle("wait")
+    assert g.jail_turns == 2

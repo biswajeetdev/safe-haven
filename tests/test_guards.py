@@ -164,3 +164,34 @@ def test_menu_lists_all_questions():
 def test_guard_commands_need_the_gate():
     g = Game(1)
     assert "no guards" in g.handle("bribe 10")
+
+
+def test_bare_answer_costs_nothing_and_keeps_the_contest():
+    g = at_gate()
+    g.handle("riddle")
+    hp, idx = g.player.hp, g.puzzle.riddle_index
+    out = g.handle("answer")
+    assert "Answer what" in out
+    assert g.player.hp == hp and g.puzzle.riddle_index == idx
+
+
+@pytest.mark.parametrize("riddle_no, said", [
+    (0, "maps"), (0, "It's a map!"), (0, "a chart"),
+    (1, "humans"), (1, "people"), (1, "mankind"),
+    (2, "echoes"), (2, "the echo"),
+    (3, "footsteps"), (3, "footprints"), (3, "steps"),
+    (4, "flames"), (4, "it is fire"),
+])
+def test_riddles_accept_plurals_synonyms_and_lead_ins(riddle_no, said):
+    from safe_haven.guards import RIDDLES
+    p = GuardPuzzle(random.Random(0))
+    p.riddles, p.riddle_index = [RIDDLES[riddle_no]] * 3, 0
+    assert p.answer(said) == "next"
+
+
+def test_riddles_still_reject_wrong_answers():
+    from safe_haven.guards import RIDDLES
+    for wrong in ("banana", "mapping", "fish", "water"):
+        p = GuardPuzzle(random.Random(0))
+        p.riddles, p.riddle_index = [RIDDLES[0]] * 3, 0
+        assert p.answer(wrong) == "wrong"

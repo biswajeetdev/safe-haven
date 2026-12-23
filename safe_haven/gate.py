@@ -62,6 +62,8 @@ class GateMixin:
             return err
         if not self.puzzle.riddle_active:
             return "No riddle is being asked. Say 'riddle' to begin."
+        if not args:
+            return f"Answer what? Say 'answer <your answer>'.\nThe riddle: {self.puzzle.current_riddle()}"
         result = self.puzzle.answer(" ".join(args))
         if result == "next":
             n = self.puzzle.riddle_index + 1
@@ -115,7 +117,7 @@ class GateMixin:
         return (f"You offer {amount} gold. \"Is that all?\" The guards laugh, take every coin you "
                 f"carry (not just the {amount}), and drag you to the village watch-house.\n"
                 f"YOU ARE IN JAIL for {JAIL_TURNS} turns. You lose all your gold. "
-                "Any action costs a turn; you may still look, check inventory, map, help, or quit.")
+                "Any action (or 'wait') costs a turn; you may still look, check inventory, map, help, or quit.")
 
     def riddle_reset(self) -> None:
         self.puzzle.riddle_index = -1

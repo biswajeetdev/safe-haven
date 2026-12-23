@@ -26,6 +26,7 @@ Commands:
   use <item>                eat, drink or use an item
   talk                      speak to whoever is here
   status                    show your health and gold
+  wait                      let a turn pass (useful in jail)
   attack / flee             in combat: strike, or try to run
   quit                      leave the game
 

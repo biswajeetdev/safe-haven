@@ -80,3 +80,11 @@ def test_take_equip_inventory():
     assert "wield" in g.handle("equip dagger")
     assert "(equipped)" in g.handle("inventory")
     assert g.player.damage_range == WEAPONS[0].dmg
+
+
+def test_bell_is_on_the_hills_like_lykos_says():
+    for seed in range(200):
+        g = Game(seed)
+        spot = next(t for row in g.world.grid for t in row
+                    if any(i.kind == "bell" for i in t.items))
+        assert spot.terrain == "hills", seed
